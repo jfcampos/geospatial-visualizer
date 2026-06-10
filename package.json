@@ -1,23 +1,23 @@
 {
-  "name": "geospatial-visualizer",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
-    "format": "biome format --write ."
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.4.16",
-    "@types/three": "^0.184.1",
-    "typescript": "~6.0.3",
-    "vite": "^8.0.16"
-  },
-  "dependencies": {
-    "three": "^0.184.0"
-  }
+	"name": "geospatial-visualizer",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc && vite build",
+		"preview": "vite preview",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
+		"format": "biome format --write ."
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.4.16",
+		"@types/three": "^0.184.1",
+		"typescript": "~6.0.3",
+		"vite": "^8.0.16"
+	},
+	"dependencies": {
+		"three": "^0.184.0"
+	}
 }
