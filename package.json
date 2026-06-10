@@ -6,11 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write ."
   },
   "devDependencies": {
-    "typescript": "~6.0.2",
-    "vite": "^8.0.12"
+    "@biomejs/biome": "^2.4.16",
+    "@types/three": "^0.184.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16"
   },
   "dependencies": {
     "three": "^0.184.0"
