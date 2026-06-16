@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { modelContainer } from "./scene";
+import { UTMMesh } from "./UTMMesh";
 
 const loadingManager = new THREE.LoadingManager();
 const loader = new OBJLoader(loadingManager);
+
 loadingManager.onStart = () => {
 	console.log(`Started loading`);
 };
@@ -11,11 +13,12 @@ loadingManager.onError = (url) => {
 	console.error(`Error loading: ${url}`);
 };
 
-export function loadModels(modelUrls: string[]) {
-	return new Promise<void>((resolve) => {
+export function loadModels(modelUrls: string[]): Promise<UTMMesh[]> {
+	return new Promise<UTMMesh[]>((resolve) => {
+		const models: UTMMesh[] = [];
 		loadingManager.onLoad = () => {
 			console.log("All models loaded");
-			resolve();
+			resolve(models);
 		};
 
 		// Validate urls
@@ -30,15 +33,21 @@ export function loadModels(modelUrls: string[]) {
 				object.traverse((child) => {
 					if ((child as THREE.Mesh).isMesh) {
 						const mesh = child as THREE.Mesh;
-						mesh.material = new THREE.MeshNormalMaterial();
-						mesh.geometry.computeBoundingBox();
-						if (mesh.name === "") {
-							mesh.name = `Model_${i++}`;
-						}
-						mesh.add(new THREE.AxesHelper(100));
-						modelContainer.add(mesh);
-						console.log(`Model added to scene(${mesh.name}): ${url}`, object);
-						console.log(`Model bounding box:`, mesh.geometry.boundingBox);
+						const material = new THREE.MeshBasicMaterial({
+							color: 0xffffff,
+							//wireframe: true,
+						});
+
+						const utmMesh = new UTMMesh(mesh.geometry, material);
+						utmMesh.name = mesh.name || `Model_${i++}`;
+
+						modelContainer.add(utmMesh);
+						models.push(utmMesh);
+						console.log(
+							`Model added to scene(${utmMesh.name}): ${url}`,
+							object,
+						);
+						console.log(`Model bounding box:`, utmMesh.geometry.boundingBox);
 					}
 				});
 			});

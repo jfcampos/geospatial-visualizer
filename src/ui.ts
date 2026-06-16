@@ -1,7 +1,15 @@
-import * as THREE from "three";
 import { GUI } from "three/addons/libs/lil-gui.module.min.js";
-import { modelContainer, scene } from "./scene";
-import { camera, zoomAll } from "./renderPipeline";
+import { frameTopDownView, zoomAll, zoomModel } from "./renderPipeline";
+import { addSceneMarker, modelContainer } from "./scene";
+import {
+	makeModelOffsetsDirty,
+	sceneUTMOffset,
+	UTMCoordinates,
+	type UTMMesh,
+} from "./UTMMesh";
+
+export const uiUTMOffset = { x: 0, y: 0, z: 0 };
+
 export function initUI() {
 	const gui = new GUI({ title: "Controls" });
 
@@ -9,44 +17,71 @@ export function initUI() {
 	gui.domElement.style.left = "0px";
 	gui.domElement.style.right = "auto";
 
+	const zoomActions: { [key: string]: () => void } = {};
+
 	modelContainer.children.forEach((child) => {
 		console.log("Adding controls for model:", child);
 		const folder = gui.addFolder(child.name);
 
 		folder.add(child, "visible").name("Visible");
 
-		const boxHelper = new THREE.BoxHelper(child, 0xffff00);
-		boxHelper.visible = false;
-		scene.add(boxHelper);
-		const helperState = { boxHelper: false };
-		folder
-			.add(helperState, "boxHelper")
-			.name("Box Helper")
-			.onChange((v: boolean) => {
-				boxHelper.visible = v;
-			});
-
-		folder.add(child.position, "x", -10, 10).name("Position X");
-		folder.add(child.position, "y", -10, 10).name("Position Y");
-		folder.add(child.position, "z", -10, 10).name("Position Z");
-		folder.add(child.rotation, "x", 0, Math.PI * 2).name("Rotation X");
-		folder.add(child.rotation, "y", 0, Math.PI * 2).name("Rotation Y");
-		folder.add(child.rotation, "z", 0, Math.PI * 2).name("Rotation Z");
+		// Add zoom in button
+		zoomActions[child.name] = () => {
+			zoomModel(child);
+		};
+		folder.add(zoomActions, child.name).name("Zoom To Model");
 	});
 
-	gui.add(camera.position, "x").name("Camera X").listen().disable();
-	gui.add(camera.position, "y").name("Camera Y").listen().disable();
-	gui.add(camera.position, "z").name("Camera Z").listen().disable();
+	const utmOffsetFolder = gui.addFolder("Scene UTM Offset");
+
+	// Initalize the uiUTMOffset with the initialized sceneUTMOffset values
+	uiUTMOffset.x = sceneUTMOffset.x;
+	uiUTMOffset.y = sceneUTMOffset.y;
+	uiUTMOffset.z = sceneUTMOffset.z;
+
+	utmOffsetFolder.add(uiUTMOffset, "x").name("UTM Offset X").listen();
+	utmOffsetFolder.add(uiUTMOffset, "y").name("UTM Offset Y").listen();
+	utmOffsetFolder.add(uiUTMOffset, "z").name("UTM Offset Z").listen();
+
+	// General folder
+	const generalFolder = gui.addFolder("General");
 
 	const actions = {
-		buttonA: () => console.log("Button A clicked"),
-		buttonB: () => console.log("Button B clicked"),
+		setUtmOffset: () => {
+			console.log("Setting scene UTM offset to:", uiUTMOffset);
+			sceneUTMOffset.set(uiUTMOffset.x, uiUTMOffset.y, uiUTMOffset.z);
+			makeModelOffsetsDirty(modelContainer.children as UTMMesh[]);
+		},
+		topDownView: () => frameTopDownView(),
 		zoomAll: () => zoomAll(),
 	};
 
-	gui.add(actions, "buttonA").name("Button A");
-	gui.add(actions, "buttonB").name("Button B");
-	gui.add(actions, "zoomAll").name("Zoom All");
+	utmOffsetFolder.add(actions, "setUtmOffset").name("Set");
+	generalFolder.add(actions, "topDownView").name("Top Down View");
+	generalFolder.add(actions, "zoomAll").name("Zoom All");
+
+	// Marker folder
+	const marketPosition = { x: 691220.11, y: 4184041.77, z: 800 };
+	const markerFolder = gui.addFolder("Scene Markers");
+	markerFolder.add(marketPosition, "x").name("Marker X");
+	markerFolder.add(marketPosition, "y").name("Marker Y");
+	markerFolder.add(marketPosition, "z").name("Marker Z");
+	markerFolder
+		.add(
+			{
+				addMarker: () => {
+					addSceneMarker(
+						new UTMCoordinates(
+							marketPosition.x,
+							marketPosition.y,
+							marketPosition.z,
+						),
+					);
+				},
+			},
+			"addMarker",
+		)
+		.name("Add Marker");
 
 	return gui;
 }

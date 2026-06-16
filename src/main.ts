@@ -1,32 +1,29 @@
-import * as THREE from "three";
+import config from "./config";
 import { loadModels } from "./modelLoader";
+import { initRenderPipeline, resize, zoomAll } from "./renderPipeline";
+import { initScene } from "./scene";
 import {
-	initRenderPipeline,
-	renderer,
-	zoomAll,
-	resize,
-} from "./renderPipeline";
-import { initScene, scene } from "./scene";
+	initSceneUTMOffset,
+	makeModelOffsetsDirty,
+	type UTMMesh,
+} from "./UTMMesh";
 import { initUI } from "./ui";
 
 function init() {
 	initScene();
 	initRenderPipeline();
 
-	loadModels(import.meta.env.VITE_MODELS.split(",")).then(() => {
+	loadModels(config.MODELS_URLS).then((models: UTMMesh[]) => {
+		initSceneUTMOffset(models);
+		makeModelOffsetsDirty(models);
 		initUI();
-		//zoomAll();
+		// Wait a frame before setting the camera
+		setTimeout(() => {
+			zoomAll();
+		}, 0);
 	});
 
-	const geometry = new THREE.BoxGeometry();
-	const material = new THREE.MeshNormalMaterial();
-	const cube = new THREE.Mesh(geometry, material);
-	scene.add(cube);
-	cube.position.z = -5;
-
 	window.addEventListener("resize", resize);
-
-	window.scene = scene; // debug
 }
 
 window.onload = init;
